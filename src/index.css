@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Manrope", -apple-system, sans-serif;
+  --font-mono: "SF Mono", "Fira Code", "Consolas", monospace;
+
+  /* Primary Litha Corporate Palette — UNCHANGED */
+  --color-brand-950: #061024;
+  --color-brand-900: #081633;
+  --color-brand-800: #0b224e;
+  --color-brand-700: #0b3a91;
+  --color-brand-600: #1d4ed8;
+  --color-brand-500: #2563eb;
+  --color-brand-accent: #0ea5e9;
+  --color-brand-cyan: #06b6d4;
+  --color-brand-cyan-light: #e0f2fe;
+
+  --color-surface-base: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-surface-muted: #f1f5f9;
+  --color-border-subtle: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-slate-800 bg-white antialiased min-h-screen flex flex-col overflow-x-hidden;
+    letter-spacing: -0.011em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading text-slate-900;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    text-align: left;
+  }
+
+  ::selection {
+    background: rgba(11, 58, 145, 0.16);
+    color: #081633;
+  }
+
+  img, svg, video {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* ==========================================================================
+   CIRCULAR DESIGN SYSTEM
+   ========================================================================== */
+
+/* Circle mask — clip-path circle for images */
+.circle-mask {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Orbit ring — the thin circular border around hero/feature circles */
+.orbit-ring {
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Orbit marker — small dot on the orbit ring */
+.orbit-marker {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(14, 165, 233, 0.5);
+  border: 1.5px solid #0ea5e9;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition: background 0.3s, transform 0.3s;
+}
+
+.orbit-marker:hover {
+  background: #0ea5e9;
+  transform: translate(-50%, -50%) scale(1.4);
+}
+
+/* Orbit marker label */
+.orbit-label {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(14, 165, 233, 0.7);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.3s, color 0.3s;
+}
+
+/* ==========================================================================
+   EDITORIAL TYPOGRAPHY
+   ========================================================================== */
+
+/* Display headings — very large, tight tracking */
+.display-xl {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+}
+
+.display-lg {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* Section eyebrow — minimal uppercase label */
+.section-eyebrow {
+  @apply inline-flex items-center gap-2.5 font-bold tracking-[0.2em] uppercase;
+  font-size: 11px;
+  color: var(--color-brand-accent);
+}
+
+.section-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  display: inline-block;
+}
+
+.eyebrow-dark {
+  color: var(--color-brand-700);
+}
+
+.eyebrow-light {
+  @apply text-cyan-400;
+}
+
+/* Technical annotation — tiny uppercase markers */
+.tech-annotation {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   LINES & CONNECTORS
+   ========================================================================== */
+
+/* Thin horizontal rule with gradient fade */
+.line-fade {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.4), transparent);
+}
+
+.line-fade-light {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+}
+
+/* Process connector line */
+.connector-line {
+  position: absolute;
+  background: rgba(14, 165, 233, 0.2);
+}
+
+.connector-line-h {
+  height: 1px;
+}
+
+.connector-line-v {
+  width: 1px;
+}
+
+/* ==========================================================================
+   ANIMATIONS — CINEMATIC, SUBTLE
+   ========================================================================== */
+
+/* Slow orbit rotation */
+@keyframes orbit-rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Very slow scale (cinematic image entrance) */
+@keyframes slow-scale {
+  from { transform: scale(1.08); opacity: 0.7; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* Fade + slide up */
+@keyframes fade-slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Mask reveal — line by line text */
+@keyframes mask-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0% 0 0); }
+}
+
+/* Process step activation glow */
+@keyframes step-activate {
+  from { color: rgba(148, 163, 184, 0.5); }
+  to   { color: #0ea5e9; }
+}
+
+/* Gentle float */
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* Radar sweep for scientific lenses */
+@keyframes radar-sweep {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Shimmering gradient flow */
+@keyframes text-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+/* Sonar pulse ring */
+@keyframes sonar-pulse {
+  0%   { transform: scale(0.96); opacity: 0.7; }
+  50%  { transform: scale(1.06); opacity: 0.15; }
+  100% { transform: scale(0.96); opacity: 0.7; }
+}
+
+/* Pulse glow aura */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(14, 165, 233, 0.25); }
+  50%      { box-shadow: 0 0 28px rgba(14, 165, 233, 0.6), 0 0 12px rgba(11, 58, 145, 0.35); }
+}
+
+/* Signal light flow */
+@keyframes signal-flow {
+  0%   { transform: translateX(-100%); opacity: 0; }
+  50%  { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+/* Auto-cycle timer progress bar */
+@keyframes progress-countdown {
+  0%   { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* Utility animation classes */
+.animate-orbit {
+  animation: orbit-rotate 60s linear infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbit-rotate 90s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-rotate 80s linear infinite reverse;
+}
+
+.animate-radar {
+  animation: radar-sweep 16s linear infinite;
+}
+
+.animate-text-shimmer {
+  background-size: 200% auto;
+  animation: text-shimmer 4s ease infinite;
+}
+
+.animate-sonar {
+  animation: sonar-pulse 4s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+.animate-signal {
+  animation: signal-flow 2.8s ease-in-out infinite;
+}
+
+.animate-slow-scale {
+  animation: slow-scale 1.8s ease-out both;
+}
+
+.animate-fade-up {
+  animation: fade-slide-up 0.8s ease-out both;
+}
+
+.animate-mask-reveal {
+  animation: mask-reveal 0.9s ease-out both;
+}
+
+.animate-float {
+  animation: gentle-float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: gentle-float 7s ease-in-out infinite 2s;
+}
+
+/* Stagger delays */
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+.delay-600 { animation-delay: 0.6s; }
+.delay-700 { animation-delay: 0.7s; }
+.delay-800 { animation-delay: 0.8s; }
+
+/* ==========================================================================
+   BACKGROUNDS — CLEAN, NO BLOBS
+   ========================================================================== */
+
+.brand-navy-gradient {
+  background: linear-gradient(180deg, #061024 0%, #081633 60%, #0a1f44 100%);
+}
+
+.brand-corporate-dark {
+  background-color: #061024;
+}
+
+/* Subtle dot grid for technical sections */
+.dot-grid {
+  background-size: 24px 24px;
+  background-image: radial-gradient(circle, rgba(14, 165, 233, 0.06) 1px, transparent 1px);
+}
+
+.dot-grid-dark {
+  background-size: 24px 24px;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* ==========================================================================
+   SCROLLBAR — MINIMAL
+   ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 58, 145, 0.2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 58, 145, 0.35);
+}
