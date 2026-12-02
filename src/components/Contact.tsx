@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useMemo } from 'react';
@@ -47,7 +46,7 @@ export function Contact() {
   return (
     <div className="flex flex-col bg-white">
       {/* Corporate Editorial Header */}
-      <section className="pt-28 pb-16 relative bg-[#061024] text-white border-b border-slate-800 overflow-hidden">
+      <section className="pt-14 sm:pt-16 pb-16 relative bg-[#061024] text-white border-b border-slate-800 overflow-hidden">
         <div className="absolute inset-0 tech-grid-dark opacity-40 pointer-events-none" />
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-2xl">

@@ -1,9 +1,8 @@
-import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import {
-  IconAPI, IconProcessDev, IconScaleUp, IconManufacturing,
-  IconQuality, IconDossier, IconChromatogram, IconColdChain
+  IconProcessDev, IconScaleUp, IconManufacturing,
+  IconDossier, IconChromatogram
 } from './icons/SciIcons';
 import { useDeferredBackground } from '../lib/useDeferredBackground';
 
@@ -69,7 +68,7 @@ export function ApiManufacturing() {
   return (
     <div className="flex flex-col bg-white">
       {/* Corporate Editorial Hero */}
-      <section className="pt-28 pb-20 relative bg-[#061024] text-white border-b border-slate-800 overflow-hidden">
+      <section className="pt-14 sm:pt-16 pb-20 relative bg-[#061024] text-white border-b border-slate-800 overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center opacity-15 pointer-events-none" style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined} />
         <div className="absolute inset-0 tech-grid-dark opacity-40 pointer-events-none" />
 

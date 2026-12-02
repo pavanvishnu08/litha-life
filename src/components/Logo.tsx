@@ -3,7 +3,6 @@ import { cn } from '../lib/utils';
 export function Logo({
   className,
   imgClassName,
-  variant = 'dark',
 }: {
   className?: string;
   imgClassName?: string;

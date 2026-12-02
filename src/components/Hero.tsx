@@ -1,271 +1,526 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { HeroCircle, HERO_SCENES } from './HeroCircle';
+import { ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 
-const PIPELINE_STEPS = [
-  { label: '01 ROUTE SCOUTING', sub: 'Gram Scale' },
-  { label: '02 PROCESS DEV', sub: 'Kilo Scale' },
-  { label: '03 PILOT PLANT', sub: '100 Kg' },
-  { label: '04 COMMERCIAL cGMP', sub: 'Multi-Ton' },
-  { label: '05 GLOBAL REGULATORY', sub: 'DMF / CEP' },
+interface CapabilityItem {
+  id: string;
+  num: string;
+  label: string;
+  title: string;
+  caption: string;
+  annotation: string;
+  description: string;
+  imageUrl: string;
+  fallbackImageUrl: string;
+  alt: string;
+  to: string;
+}
+
+const CAPABILITIES: CapabilityItem[] = [
+  {
+    id: 'cro',
+    num: '01',
+    label: 'CRO',
+    title: 'Contract Research Organization',
+    caption: 'Route Scouting & Analytical Method Development',
+    annotation: 'BENCH SYNTHESIS · METHOD VALIDATION',
+    description:
+      'Synthetic route scouting, reaction parameter optimization, and custom analytical method development at laboratory scale.',
+    imageUrl: '/examining-sample-with-microscope.jpg',
+    fallbackImageUrl:
+      'https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=1200&q=85',
+    alt: 'Laboratory researcher conducting pharmaceutical sample analysis',
+    to: '/cro-cdmo-solutions',
+  },
+  {
+    id: 'cdmo',
+    num: '02',
+    label: 'CDMO',
+    title: 'Contract Development & Manufacturing',
+    caption: 'Process Development & Scale-Up',
+    annotation: 'PILOT SCALE-UP · TECHNOLOGY TRANSFER',
+    description:
+      'Structured process development, pilot trials, and technology transfer from laboratory routes into commercial reactor suites.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=85',
+    fallbackImageUrl: '/still-life-laboratory-samples.jpg',
+    alt: 'Pharmaceutical CDMO process development and manufacturing equipment',
+    to: '/cro-cdmo-solutions',
+  },
+  {
+    id: 'impurity',
+    num: '03',
+    label: 'Impurity Solutions',
+    title: 'Impurity Reference Standards',
+    caption: 'Isolation, Synthesis & Characterization',
+    annotation: 'REFERENCE STANDARDS · COA DOSSIERS',
+    description:
+      'Synthesized, isolated, and characterized pharmaceutical impurity reference standards supported by spectroscopic COA dossiers.',
+    imageUrl: '/still-life-laboratory-samples.jpg',
+    fallbackImageUrl:
+      'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1200&q=85',
+    alt: 'Pharmaceutical laboratory reference standard vials and sample bottles',
+    to: '/catalog',
+  },
+  {
+    id: 'api-intermediates',
+    num: '04',
+    label: 'APIs & Intermediates',
+    title: 'APIs & Advanced Intermediates',
+    caption: 'Precision Chemistry to Commercial Supply',
+    annotation: 'REGULATED SYNTHESIS · KSMs & APIs',
+    description:
+      'Development, scaling, and manufacturing of Active Pharmaceutical Ingredients, Advanced Intermediates, and Key Starting Materials.',
+    imageUrl:
+      'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=85',
+    fallbackImageUrl: '/examining-sample-with-microscope.jpg',
+    alt: 'Precision pharmaceutical chemical synthesis glassware',
+    to: '/api-manufacturing',
+  },
 ];
 
 export function Hero() {
-  const [scrollY, setScrollY] = useState(0);
-  const [entered, setEntered] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    // Entrance animation delay
-    const timer = setTimeout(() => setEntered(true), 100);
+    if (shouldReduceMotion || isPaused) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % CAPABILITIES.length);
+    }, 2000);
+
+    return () => window.clearInterval(interval);
+  }, [shouldReduceMotion, isPaused]);
+
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      setScrollY(0);
+      return;
+    }
 
     function onScroll() {
-      setScrollY(window.scrollY);
+      setScrollY(Math.min(window.scrollY, 400));
     }
+
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [shouldReduceMotion]);
 
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-
-  // Auto-advance scenes every 5.5s unless hovered
-  useEffect(() => {
-    if (isPaused) return;
-    const interval = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % HERO_SCENES.length);
-    }, 5500);
-    return () => clearInterval(interval);
-  }, [isPaused]);
-
-  const activeScene = HERO_SCENES[activeIdx];
+  const activeCapability = CAPABILITIES[activeIdx];
+  const parallaxOffset = shouldReduceMotion ? 0 : scrollY * 0.05;
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-white"
-      style={{ minHeight: '96vh' }}
+      aria-label="Litha Life Sciences Hero"
+      className="relative w-full overflow-hidden bg-white border-b border-slate-200/80"
     >
-      {/* Subtle technical dot grid background */}
-      <div className="absolute inset-0 dot-grid opacity-50 pointer-events-none" />
-
-      {/* Atmospheric ambient glow */}
+      {/* Subtle architectural dot grid */}
       <div
-        className="absolute top-1/4 right-1/4 w-[600px] h-[600px] rounded-full pointer-events-none opacity-40 blur-3xl"
+        className="absolute inset-0 pointer-events-none opacity-45"
         style={{
-          background: 'radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(11, 58, 145, 0.05) 50%, transparent 70%)',
+          backgroundSize: '28px 28px',
+          backgroundImage:
+            'radial-gradient(circle, rgba(11, 58, 145, 0.07) 1px, transparent 1px)',
         }}
       />
 
-      {/* Main Content Layout */}
-      <div className="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 h-full">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14 lg:py-16">
         <div
-          className="grid lg:grid-cols-12 items-center gap-12 lg:gap-4"
-          style={{ minHeight: '86vh', paddingTop: '110px', paddingBottom: '40px' }}
+          className="grid lg:grid-cols-12 items-center gap-10 lg:gap-12 xl:gap-16"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
         >
-          {/* LEFT COLUMN — Editorial Brand & Capability Multiview (45%) */}
-          <div className="lg:col-span-5 flex flex-col justify-center">
-            {/* Live Operational Eyebrow */}
-            <div
-              className={`inline-flex items-center gap-2 mb-6 transition-all duration-700 ${
-                entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
+          {/* LEFT CONTENT AREA (~50%) — Editorial Headline & Capability Selector */}
+          <div className="lg:col-span-6 lg:order-1 flex flex-col justify-center">
+            {/* Eyebrow */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="section-eyebrow eyebrow-dark mb-5"
             >
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0ea5e9] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0ea5e9]" />
-              </span>
-              <span className="font-mono text-xs font-semibold tracking-widest text-[#0b3a91] uppercase">
-                LITHA LIFE SCIENCES · PHARMACEUTICAL MANUFACTURING
-              </span>
-            </div>
+              LITHA LIFE SCIENCES / PHARMACEUTICAL SOLUTIONS
+            </motion.div>
 
-            {/* Display Headline */}
-            <h1 className="font-heading font-extrabold text-[#081633] mb-6 tracking-tight leading-[1.05]">
-              <span
-                className={`block text-5xl sm:text-6xl lg:text-[68px] transition-all duration-700 delay-150 ${
-                  entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-                }`}
-              >
-                Chemistry.
+            {/* Staggered Main Headline */}
+            <h1 className="font-heading font-extrabold tracking-tight leading-[1.06] text-[#081633] text-4xl sm:text-5xl xl:text-[56px] mb-5">
+              <span className="block overflow-hidden">
+                <motion.span
+                  className="block"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  Advancing Chemistry.
+                </motion.span>
               </span>
-              <span
-                className={`block text-5xl sm:text-6xl lg:text-[68px] transition-all duration-700 delay-300 ${
-                  entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-                }`}
-              >
-                Engineered
-              </span>
-              <span
-                className={`block text-5xl sm:text-6xl lg:text-[68px] text-transparent bg-clip-text bg-gradient-to-r from-[#0b3a91] via-[#0ea5e9] to-[#0b3a91] animate-text-shimmer transition-all duration-700 delay-450 ${
-                  entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-                }`}
-              >
-                at Scale.
+              <span className="block overflow-hidden mt-1">
+                <motion.span
+                  className="block"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  Enabling{' '}
+                  <span className="text-[#0b3a91]">
+                    Better <span className="text-[#0ea5e9]">Health.</span>
+                  </span>
+                </motion.span>
               </span>
             </h1>
 
-            {/* Supporting Description */}
-            <p
-              className={`text-slate-600 text-base sm:text-lg max-w-lg leading-relaxed mb-8 transition-all duration-700 delay-550 ${
-                entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
+            {/* Supporting Text */}
+            <motion.p
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-xl mb-7"
             >
-              Custom organic synthesis, high-purity active pharmaceutical ingredients (APIs), and cGMP CDMO manufacturing engineered with stringent analytical precision.
-            </p>
+              Your trusted partner in pharmaceutical intermediates, APIs, and specialised research and manufacturing solutions for domestic and international partners.
+            </motion.p>
 
-            {/* Action CTA Buttons */}
-            <div
-              className={`flex flex-wrap items-center gap-4 transition-all duration-700 delay-700 ${
-                entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-              }`}
+            {/* 4-Option Capability Selector (Architectural Hairline List) */}
+            <motion.div
+              role="tablist"
+              aria-label="Pharmaceutical Capabilities"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 mb-6"
+            >
+              {CAPABILITIES.map((item, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveIdx(idx)}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: 0.42 + idx * 0.06,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className={`group relative flex items-center justify-between gap-3 py-3.5 px-3 sm:px-4 border-b border-slate-200 text-left transition-colors cursor-pointer sm:odd:border-r ${isActive
+                      ? 'bg-slate-50/95 text-[#081633]'
+                      : 'bg-white text-slate-600 hover:bg-slate-50/60 hover:text-[#081633]'
+                      }`}
+                  >
+                    {/* Animated active vertical indicator bar */}
+                    {isActive && (
+                      <motion.span
+                        layoutId={shouldReduceMotion ? undefined : 'hero-capability-indicator'}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#0ea5e9]"
+                      />
+                    )}
+
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`font-mono text-xs font-bold transition-colors ${isActive ? 'text-[#0ea5e9]' : 'text-slate-400'
+                          }`}
+                      >
+                        {item.num}
+                      </span>
+                      <span className="text-slate-300 font-mono text-xs" aria-hidden="true">
+                        &mdash;
+                      </span>
+                      <span
+                        className={`font-heading text-sm font-bold truncate transition-colors ${isActive ? 'text-[#081633]' : 'text-slate-700'
+                          }`}
+                      >
+                        {item.label}
+                      </span>
+                    </div>
+
+                    <ArrowRight
+                      className={`w-3.5 h-3.5 shrink-0 transition-all duration-300 ${isActive
+                        ? 'text-[#0b3a91] translate-x-0 opacity-100'
+                        : 'text-slate-400 -translate-x-1 opacity-0 group-hover:opacity-60 group-hover:translate-x-0'
+                        }`}
+                    />
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+
+            {/* Active Capability Details Readout */}
+            <div className="min-h-[84px] mb-7 pl-4 border-l-2 border-[#0b3a91]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeCapability.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, x: 8 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="font-heading text-sm sm:text-base font-bold text-[#081633] mb-1">
+                    {activeCapability.num} &mdash; {activeCapability.title}
+                  </div>
+                  <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
+                    {activeCapability.description}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Calls to Action */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col sm:flex-row sm:items-center gap-3.5"
             >
               <Link
-                to="/cro-cdmo-solutions"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-heading text-sm font-semibold tracking-wide uppercase bg-[#0b3a91] text-white hover:bg-[#07286a] transition-all shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] group"
+                to={activeCapability.to}
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-sm font-heading text-xs sm:text-sm font-bold tracking-wider uppercase bg-[#0b3a91] text-white hover:bg-[#07286a] transition-all active:scale-[0.99] group"
               >
-                <span>Explore Capabilities</span>
+                <span>Explore Our Capabilities</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
 
               <Link
                 to="/catalog"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-heading text-sm font-semibold tracking-wide text-slate-700 hover:text-[#0b3a91] bg-slate-100/80 hover:bg-slate-200/80 border border-slate-200/80 transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-sm font-heading text-xs sm:text-sm font-bold tracking-wider uppercase text-[#081633] hover:text-[#0b3a91] bg-white border border-slate-300 hover:border-[#0b3a91] transition-all active:scale-[0.99]"
               >
-                <Sparkles className="w-4 h-4 text-[#0ea5e9]" />
-                <span>View Product Catalog</span>
+                <span>View Product Portfolio</span>
               </Link>
-            </div>
+            </motion.div>
+          </div>
 
-            {/* Photographic Multiview Capability Selector */}
-            <div
-              className={`mt-10 pt-6 border-t border-slate-200/80 transition-all duration-700 delay-800 ${
-                entered ? 'opacity-100' : 'opacity-0'
-              }`}
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
+          {/* RIGHT VISUAL AREA (~50%) — Large Circular Scientific Composition */}
+          <div className="lg:col-span-6 lg:order-2 flex flex-col items-center">
+            <motion.div
+              className="relative flex items-center justify-center aspect-square w-full max-w-[300px] sm:max-w-[400px] lg:max-w-[460px] xl:max-w-[500px]"
+              style={{ y: parallaxOffset }}
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-slate-500 flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0ea5e9]" />
-                  SELECT FACILITY VIEW ({activeIdx + 1}/4)
-                </span>
-                <span className="font-mono text-[11px] text-[#0b3a91] font-medium">
-                  {activeScene.metric} {activeScene.metricLabel}
-                </span>
-              </div>
-
-              {/* 4 Interactive Thumbnail Pills with Real Unsplash Imagery */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {HERO_SCENES.map((scene, idx) => {
-                  const isActive = activeIdx === idx;
+              {/* Outer Orbital Measurement Ring (extremely slow rotation) */}
+              <motion.svg
+                viewBox="0 0 500 500"
+                className="absolute inset-0 w-full h-full pointer-events-none"
+                aria-hidden="true"
+                animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+                transition={
+                  shouldReduceMotion
+                    ? undefined
+                    : { duration: 110, repeat: Infinity, ease: 'linear' }
+                }
+              >
+                {/* Primary fine orbital circle */}
+                <circle
+                  cx="250"
+                  cy="250"
+                  r="242"
+                  fill="none"
+                  stroke="rgba(11, 58, 145, 0.14)"
+                  strokeWidth="1"
+                />
+                {/* Precision measurement arc highlight */}
+                <path
+                  d="M 250 8 A 242 242 0 0 1 421 79"
+                  fill="none"
+                  stroke="rgba(14, 165, 233, 0.45)"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                {/* Fine measurement ticks on cardinal & diagonal bearings */}
+                {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
+                  const rad = (deg * Math.PI) / 180;
+                  const r1 = 236;
+                  const r2 = deg % 90 === 0 ? 248 : 242;
                   return (
-                    <button
-                      key={scene.id}
-                      type="button"
-                      onClick={() => setActiveIdx(idx)}
-                      className={`relative overflow-hidden group flex items-center gap-2.5 p-2 rounded-xl text-left transition-all duration-300 ${
-                        isActive
-                          ? 'bg-blue-50/90 border border-[#0b3a91]/40 shadow-xs ring-1 ring-[#0b3a91]/20'
-                          : 'bg-white/80 hover:bg-slate-50/90 border border-slate-200/80 hover:shadow-xs'
-                      }`}
-                    >
-                      {/* Circular image crop */}
-                      <div
-                        className={`w-9 h-9 rounded-full overflow-hidden shrink-0 transition-transform duration-300 ${
-                          isActive
-                            ? 'ring-2 ring-[#0b3a91] scale-105 shadow-xs'
-                            : 'ring-1 ring-slate-200 group-hover:ring-[#0ea5e9]'
-                        }`}
-                      >
-                        <img
-                          src={scene.imageUrl}
-                          alt={scene.alt}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className={`font-heading text-xs font-bold truncate leading-tight ${
-                            isActive ? 'text-[#0b3a91]' : 'text-slate-800'
-                          }`}
-                        >
-                          {scene.category.split(' ')[0]}
-                        </div>
-                        <div className="font-mono text-[10px] text-slate-500 truncate">
-                          {scene.metric}
-                        </div>
-                      </div>
-
-                      {/* Auto-cycle timer progress bar indicator */}
-                      {isActive && !isPaused && (
-                        <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-blue-100 overflow-hidden">
-                          <div
-                            key={`hero-timer-${activeIdx}`}
-                            className="h-full bg-gradient-to-r from-[#0b3a91] to-[#0ea5e9]"
-                            style={{
-                              animation: 'progress-countdown 5.5s linear forwards',
-                            }}
-                          />
-                        </div>
-                      )}
-                    </button>
+                    <line
+                      key={deg}
+                      x1={250 + Math.cos(rad) * r1}
+                      y1={250 + Math.sin(rad) * r1}
+                      x2={250 + Math.cos(rad) * r2}
+                      y2={250 + Math.sin(rad) * r2}
+                      stroke={
+                        deg % 90 === 0
+                          ? 'rgba(14, 165, 233, 0.55)'
+                          : 'rgba(148, 163, 184, 0.45)'
+                      }
+                      strokeWidth={deg % 90 === 0 ? '1.5' : '1'}
+                    />
                   );
                 })}
-              </div>
-            </div>
-          </div>
+                {/* Orbital node point with gentle pulse */}
+                <motion.circle
+                  cx="250"
+                  cy="8"
+                  r="3.2"
+                  fill="#0ea5e9"
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : { r: [3, 4.5, 3], opacity: [0.95, 0.45, 0.95] }
+                  }
+                  transition={
+                    shouldReduceMotion
+                      ? undefined
+                      : { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
+                  }
+                />
+              </motion.svg>
 
-          {/* RIGHT COLUMN — Master Orbital Multi-Lens Imagery (55%) */}
-          <div
-            className={`lg:col-span-7 flex items-center justify-center lg:justify-end relative transition-all duration-[1.2s] delay-200 ${
-              entered ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-            }`}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            <HeroCircle
-              scrollY={scrollY}
-              activeIdx={activeIdx}
-              setActiveIdx={setActiveIdx}
-              className="lg:-mr-8 xl:-mr-16"
-            />
-          </div>
-        </div>
-      </div>
+              {/* Inner Dashed Precision Ring & Molecular Hexagon Geometry */}
+              <motion.svg
+                viewBox="0 0 500 500"
+                className="absolute inset-0 w-full h-full pointer-events-none"
+                aria-hidden="true"
+                animate={shouldReduceMotion ? undefined : { rotate: -360 }}
+                transition={
+                  shouldReduceMotion
+                    ? undefined
+                    : { duration: 140, repeat: Infinity, ease: 'linear' }
+                }
+              >
+                <circle
+                  cx="250"
+                  cy="250"
+                  r="218"
+                  fill="none"
+                  stroke="rgba(14, 165, 233, 0.22)"
+                  strokeWidth="1"
+                  strokeDasharray="3 7"
+                />
+                {/* Subtle benzene / molecular hexagon reference on upper-right arc */}
+                <g
+                  transform="translate(396, 86) rotate(14)"
+                  fill="none"
+                  stroke="rgba(11, 58, 145, 0.28)"
+                  strokeWidth="1.2"
+                >
+                  <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" />
+                  <circle cx="0" cy="0" r="8" strokeDasharray="2 2" />
+                </g>
+              </motion.svg>
 
-      {/* Industrial Pipeline Strip */}
-      <div
-        className="relative z-10 border-t border-slate-200/80 bg-slate-50/60 backdrop-blur-xs"
-        style={{
-          transform: `translateY(${-scrollY * 0.04}px)`,
-        }}
-      >
-        <div className="max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-12 py-4">
-          <div className="flex items-center justify-between gap-6 overflow-x-auto no-scrollbar">
-            {PIPELINE_STEPS.map((step, i) => (
-              <div key={step.label} className="flex items-center gap-4 shrink-0">
-                <div>
-                  <div
-                    className="font-mono text-[11px] font-bold tracking-wider"
-                    style={{
-                      color: i === activeIdx ? '#0b3a91' : '#64748b',
-                    }}
+              {/* Top-Left Numbered Indicator */}
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.25 }}
+                className="hidden sm:flex items-center gap-2 absolute top-4 left-2 z-20 bg-white/95 px-2 py-0.5"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={activeCapability.num}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2 }}
+                    className="font-mono text-xs font-bold text-[#0b3a91]"
                   >
-                    {step.label}
+                    {activeCapability.num}
+                  </motion.span>
+                </AnimatePresence>
+                <span className="w-4 h-px bg-slate-300" />
+                <span className="font-mono text-[10px] tracking-[0.18em] text-slate-500 uppercase">
+                  0{CAPABILITIES.length}
+                </span>
+              </motion.div>
+
+              {/* Bottom-Right Technical Annotation */}
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.35 }}
+                className="hidden sm:block absolute bottom-5 right-0 z-20 bg-white/95 px-2.5 py-0.5 text-right"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={activeCapability.id}
+                    initial={shouldReduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="font-mono text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase"
+                  >
+                    {activeCapability.annotation}
+                  </motion.span>
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Primary Circular Image Viewport */}
+              <motion.div
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="relative w-[78%] h-[78%] rounded-full overflow-hidden border border-slate-200 bg-slate-100"
+              >
+                {CAPABILITIES.map((item, idx) => {
+                  const isActive = idx === activeIdx;
+                  const src = failedImages[item.id]
+                    ? item.fallbackImageUrl
+                    : item.imageUrl;
+
+                  return (
+                    <motion.img
+                      key={item.id}
+                      src={src}
+                      alt={item.alt}
+                      loading="eager"
+                      onError={() =>
+                        setFailedImages((prev) => ({ ...prev, [item.id]: true }))
+                      }
+                      initial={false}
+                      animate={{
+                        opacity: isActive ? 1 : 0,
+                        scale: isActive ? 1 : 1.05,
+                      }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0 : 0.6,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={`absolute inset-0 w-full h-full object-cover ${isActive ? 'z-10' : 'z-0 pointer-events-none'
+                        }`}
+                    />
+                  );
+                })}
+                {/* Subtle hair-thin inner rim for crisp edge separation */}
+                <div className="absolute inset-0 rounded-full ring-1 ring-inset ring-slate-900/10 pointer-events-none z-20" />
+              </motion.div>
+            </motion.div>
+
+            {/* Clean Editorial Caption Identifying Active Capability */}
+            <div className="mt-5 w-full max-w-[420px] pt-3.5 border-t border-slate-200 flex items-center justify-between gap-4 overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeCapability.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
+                  className="w-full flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="font-mono text-xs font-bold text-[#0ea5e9] shrink-0">
+                      {activeCapability.num}
+                    </span>
+                    <span className="font-heading text-xs sm:text-sm font-bold text-[#081633] truncate">
+                      {activeCapability.label}
+                    </span>
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">
-                    {step.sub}
-                  </div>
-                </div>
-                {i < PIPELINE_STEPS.length - 1 && (
-                  <div className="w-8 sm:w-16 h-px bg-slate-200" />
-                )}
-              </div>
-            ))}
+                  <span className="font-mono text-[11px] text-slate-500 text-right truncate">
+                    {activeCapability.caption}
+                  </span>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>

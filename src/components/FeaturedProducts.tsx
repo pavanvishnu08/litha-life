@@ -96,7 +96,7 @@ export function FeaturedProducts({ catNos }: FeaturedProductsProps) {
                       </div>
                     )}
                     <span className="absolute top-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
-                      \u2265 98% HPLC
+                      &ge; 98% HPLC
                     </span>
                   </div>
 

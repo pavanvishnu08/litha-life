@@ -9,6 +9,58 @@ import { IconImpurities } from './icons/SciIcons';
 
 const alphabet = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
 
+type ProductMiniNavCategory = 'all' | 'cmo' | 'impurities' | 'api-intermediates';
+
+const MINI_NAV_OPTIONS: Array<{ id: ProductMiniNavCategory; label: string }> = [
+  { id: 'all', label: 'All Products' },
+  { id: 'cmo', label: 'CMO Products' },
+  { id: 'impurities', label: 'Impurities' },
+  { id: 'api-intermediates', label: 'API & Intermediates' },
+];
+
+const CMO_FOCUS_ITEMS = [
+  {
+    code: '01',
+    title: 'Custom Synthesis & Route Scouting',
+    detail: 'Bespoke organic synthesis and synthetic pathway evaluation tailored to client target molecules.',
+  },
+  {
+    code: '02',
+    title: 'Process Development & Optimization',
+    detail: 'Refining reaction parameters, yield, and impurity profiles ahead of manufacturing transfer.',
+  },
+  {
+    code: '03',
+    title: 'Contract Manufacturing & Supply',
+    detail: 'Structured batch execution, analytical release verification, and dependable supply continuity.',
+  },
+];
+
+const API_INTERMEDIATE_ITEMS = [
+  {
+    code: '01',
+    title: 'Active Pharmaceutical Ingredients (APIs)',
+    detail: 'Development, scaling, and supply of active pharmaceutical ingredients for regulated markets.',
+  },
+  {
+    code: '02',
+    title: 'Pharmaceutical & Advanced Intermediates',
+    detail: 'Multi-step synthetic intermediates supporting commercial drug substance manufacturing.',
+  },
+  {
+    code: '03',
+    title: 'Key Starting Materials (KSMs) & Raw Materials',
+    detail: 'Qualified starting materials with consistent analytical profiles and supply reliability.',
+  },
+];
+
+function normalizeCategoryParam(value: string | null): ProductMiniNavCategory {
+  if (value === 'cmo' || value === 'impurities' || value === 'api-intermediates') {
+    return value;
+  }
+  return 'all';
+}
+
 function getInitial(apiName: string) {
   const initial = apiName.trim().charAt(0).toUpperCase();
   return /^[A-Z]$/.test(initial) ? initial : '#';
@@ -27,6 +79,7 @@ export function ProductsOverview() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const [selectedApi, setSelectedApi] = useState<string | null>(searchParams.get('api'));
+  const activeCategory = normalizeCategoryParam(searchParams.get('category'));
 
   useEffect(() => {
     let isActive = true;
@@ -112,13 +165,27 @@ export function ProductsOverview() {
 
   const selectedGroup = visibleApiGroups.find(group => group.apiName === selectedApi);
   const catalogPath = `/catalog?${new URLSearchParams({
+    ...(activeCategory !== 'all' ? { category: activeCategory } : {}),
     ...(searchQuery.trim() ? { search: searchQuery.trim() } : {}),
     ...(selectedLetter ? { letter: selectedLetter } : {}),
     ...(selectedApi ? { api: selectedApi } : {}),
   }).toString()}`;
 
-  function updateCatalogParams(next: { search?: string; letter?: string | null; api?: string | null }) {
+  function updateCatalogParams(next: {
+    category?: ProductMiniNavCategory;
+    search?: string;
+    letter?: string | null;
+    api?: string | null;
+  }) {
     const params = new URLSearchParams(searchParams);
+
+    if (next.category !== undefined) {
+      if (next.category !== 'all') {
+        params.set('category', next.category);
+      } else {
+        params.delete('category');
+      }
+    }
 
     if (next.search !== undefined) {
       if (next.search.trim()) {
@@ -161,16 +228,163 @@ export function ProductsOverview() {
   }
 
   return (
-    <section id="products" className="py-16 md:py-20 bg-slate-50 border-y border-slate-200">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mb-10">
-          <div className="section-eyebrow mb-2">Pharmaceutical Monograph Catalog</div>
-          <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-[#081633] tracking-tight mb-4">
-            APIs &amp; Impurity Reference Standards.
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 mb-6">
-            Search our comprehensive chemical repository of synthesized, isolated, and characterized impurity standards for commercial pharmaceuticals.
-          </p>
+    <section id="products" className="bg-slate-50 border-b border-slate-200">
+      {/* Mini Navigation Bar for Product Categories */}
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Product category navigation"
+            className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar"
+          >
+            {MINI_NAV_OPTIONS.map((option) => {
+              const isActive = activeCategory === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => updateCatalogParams({ category: option.id })}
+                  className={`relative py-3.5 font-heading text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-[#0b3a91] font-bold'
+                      : 'text-slate-600 font-medium hover:text-[#081633]'
+                  }`}
+                >
+                  {option.label}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0b3a91]" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-18">
+        {activeCategory === 'cmo' && (
+          <div className="max-w-4xl">
+            <div className="section-eyebrow mb-2">Contract Manufacturing Organization</div>
+            <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-[#081633] tracking-tight mb-4">
+              CMO Products &amp; Custom Synthesis.
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 mb-10 max-w-2xl leading-relaxed">
+              Litha Life Sciences partners with pharmaceutical organizations for contract development, custom organic synthesis, and commercial manufacturing supply.
+            </p>
+
+            <div className="bg-white border border-slate-200 divide-y divide-slate-200 mb-8">
+              {CMO_FOCUS_ITEMS.map((item) => (
+                <div key={item.code} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6">
+                  <span className="font-mono text-xs font-bold text-[#0b3a91] shrink-0">
+                    {item.code}
+                  </span>
+                  <div>
+                    <h3 className="font-heading font-bold text-base text-[#081633]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-1">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to="/contact"
+                className="px-6 py-3 bg-[#081633] hover:bg-[#0b3a91] text-white font-heading text-xs font-semibold uppercase tracking-wider transition-colors"
+              >
+                Request CMO Enquiry
+              </Link>
+              <Link
+                to="/cro-cdmo-solutions"
+                className="px-6 py-3 bg-white border border-slate-300 hover:border-[#0b3a91] text-[#081633] font-heading text-xs font-semibold uppercase tracking-wider transition-colors"
+              >
+                Explore CRO &amp; CDMO Solutions
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {activeCategory === 'api-intermediates' && (
+          <div className="max-w-4xl">
+            <div className="section-eyebrow mb-2">Active Substances &amp; Building Blocks</div>
+            <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-[#081633] tracking-tight mb-4">
+              APIs, Intermediates &amp; KSMs.
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 mb-10 max-w-2xl leading-relaxed">
+              Precision pharmaceutical chemistry spanning Active Pharmaceutical Ingredients, Advanced Intermediates, Key Starting Materials, and raw materials.
+            </p>
+
+            <div className="bg-white border border-slate-200 divide-y divide-slate-200 mb-8">
+              {API_INTERMEDIATE_ITEMS.map((item) => (
+                <div key={item.code} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6">
+                  <span className="font-mono text-xs font-bold text-[#0b3a91] shrink-0">
+                    {item.code}
+                  </span>
+                  <div>
+                    <h3 className="font-heading font-bold text-base text-[#081633]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-1">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {apiGroups.length > 0 && (
+              <div className="mb-8">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                  Documented Parent APIs in Reference Catalogue ({apiGroups.length})
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {apiGroups.map((group) => (
+                    <button
+                      key={group.apiName}
+                      type="button"
+                      onClick={() =>
+                        updateCatalogParams({
+                          category: 'impurities',
+                          letter: group.initial,
+                          api: group.apiName,
+                        })
+                      }
+                      className="px-3 py-1.5 bg-white border border-slate-200 hover:border-[#0b3a91] text-xs font-medium text-[#081633] hover:text-[#0b3a91] transition-colors cursor-pointer"
+                    >
+                      {group.apiName} ({group.impurities.length})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to="/api-manufacturing"
+                className="px-6 py-3 bg-[#081633] hover:bg-[#0b3a91] text-white font-heading text-xs font-semibold uppercase tracking-wider transition-colors"
+              >
+                Explore API Manufacturing
+              </Link>
+              <Link
+                to="/contact"
+                className="px-6 py-3 bg-white border border-slate-300 hover:border-[#0b3a91] text-[#081633] font-heading text-xs font-semibold uppercase tracking-wider transition-colors"
+              >
+                Enquire About APIs &amp; Intermediates
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {(activeCategory === 'all' || activeCategory === 'impurities') && (
+          <>
+            <div className="max-w-3xl mb-10">
+              <div className="section-eyebrow mb-2">Pharmaceutical Monograph Catalog</div>
+              <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-[#081633] tracking-tight mb-4">
+                {activeCategory === 'impurities'
+                  ? 'Impurity Reference Standards.'
+                  : 'APIs & Impurity Reference Standards.'}
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 mb-6">
+                Search our comprehensive chemical repository of synthesized, isolated, and characterized impurity standards for commercial pharmaceuticals.
+              </p>
 
           <form onSubmit={handleCatalogSearchSubmit} className="flex bg-white rounded border border-slate-300 p-1 w-full shadow-sm focus-within:ring-2 focus-within:ring-blue-600/15 focus-within:border-blue-600">
             <div className="relative flex-grow flex items-center">
@@ -379,6 +593,8 @@ export function ProductsOverview() {
           <div className="text-center py-16 text-slate-500 font-mono text-xs">
             No products matched your search parameters.
           </div>
+        )}
+          </>
         )}
       </div>
     </section>

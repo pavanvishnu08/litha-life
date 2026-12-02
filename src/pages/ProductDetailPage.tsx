@@ -129,7 +129,7 @@ export function ProductDetailPage() {
                   CAS: {product.casNo || 'N/A'}
                 </span>
                 <span className="font-mono text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold ml-auto">
-                  \u2265 98.0% HPLC Monograph
+                  &ge; 98.0% HPLC Monograph
                 </span>
               </div>
 

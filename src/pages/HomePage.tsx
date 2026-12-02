@@ -1,46 +1,42 @@
 import { Hero } from '../components/Hero';
-import { MoleculeToManufacturing } from '../components/MoleculeToManufacturing';
-import { BusinessAreas } from '../components/BusinessAreas';
-import { CroCdmoCircles } from '../components/CroCdmoCircles';
-import { ApiProcessCircle } from '../components/ApiProcessCircle';
-import { ProductPortfolio } from '../components/ProductPortfolio';
-import { InfrastructureFullBleed } from '../components/InfrastructureFullBleed';
-import { QualityCircle } from '../components/QualityCircle';
-import { MissionVision } from '../components/MissionVision';
-import { ContactMinimal } from '../components/ContactMinimal';
+import { CapabilitiesSection } from '../components/home/CapabilitiesSection';
+import { ProductDiscoverySection } from '../components/home/ProductDiscoverySection';
+import { CroCdmoSection } from '../components/home/CroCdmoSection';
+import { ApiIntermediatesSection } from '../components/home/ApiIntermediatesSection';
+import { QualityBusinessSection } from '../components/home/QualityBusinessSection';
+import { InfrastructureSection } from '../components/home/InfrastructureSection';
+import { AboutSection } from '../components/home/AboutSection';
+import { PartnershipEnquirySection } from '../components/home/PartnershipEnquirySection';
 
 export function HomePage() {
   return (
     <div className="flex flex-col">
-      {/* 1. Hero — Full-bleed 95vh editorial + circular composition */}
+      {/* Approved Hero Section — Preserved Untouched */}
       <Hero />
 
-      {/* 2. "From Molecule to Manufacturing" — editorial statement */}
-      <MoleculeToManufacturing />
+      {/* SECTION 01 — Pharmaceutical Capabilities */}
+      <CapabilitiesSection />
 
-      {/* 3. Business Areas — interactive vertical list with hover circles */}
-      <BusinessAreas />
+      {/* SECTION 02 — Product Discovery / Product Portfolio */}
+      <ProductDiscoverySection />
 
-      {/* 4. CRO & CDMO — dual-circle connected layout */}
-      <CroCdmoCircles />
+      {/* SECTION 03 — CRO & CDMO */}
+      <CroCdmoSection />
 
-      {/* 5. API Implementation — circular process diagram */}
-      <ApiProcessCircle />
+      {/* SECTION 04 — API & Pharmaceutical Intermediates */}
+      <ApiIntermediatesSection />
 
-      {/* 6. Product Portfolio — typographic category explorer */}
-      <ProductPortfolio />
+      {/* SECTION 05 — Quality & Responsible Business */}
+      <QualityBusinessSection />
 
-      {/* 7. Infrastructure — full-width photography + circle */}
-      <InfrastructureFullBleed />
+      {/* SECTION 06 — Infrastructure & Manufacturing */}
+      <InfrastructureSection />
 
-      {/* 8. Quality — dark circular quality process */}
-      <QualityCircle />
+      {/* SECTION 07 — About Litha Life Sciences */}
+      <AboutSection />
 
-      {/* 9. Mission & Vision — pure typography */}
-      <MissionVision />
-
-      {/* 10. Contact — editorial CTA */}
-      <ContactMinimal />
+      {/* SECTION 08 — Global Partnership / Enquiry */}
+      <PartnershipEnquirySection />
     </div>
   );
 }

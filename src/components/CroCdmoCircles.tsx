@@ -1,6 +1,5 @@
 import { useInView } from '../lib/useInView';
 import { useScrollProgress } from '../lib/useScrollProgress';
-import { useDeferredBackground } from '../lib/useDeferredBackground';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
@@ -14,8 +13,6 @@ const CDMO_LABELS = ['Scale-Up', 'Manufacturing', 'Supply'];
 export function CroCdmoCircles() {
   const { ref, isInView } = useInView(0.15);
   const { ref: scrollRef, progress } = useScrollProgress();
-  const croImage = useDeferredBackground('/examining-sample-with-microscope.jpg');
-  const cdmoImage = useDeferredBackground('/still-life-laboratory-samples.jpg');
 
   // Circles move toward each other on scroll
   const convergence = Math.min(progress * 40, 20);
